@@ -28,8 +28,9 @@ The tests run from free deterministic checks up to LLM-judged evaluations and ge
 - Ships its own **MCP server**, tested in 5 layers, and a **local HTML report** for every eval run.
 
 ![HTML report of a real RAG evaluation run](docs/images/html-report-overview.png)
-<sub>A real run of the RAG evals in the suite's own HTML report. The weak Contextual Relevancy
-it shows led to fix F-014, and drilling into the warranty case revealed a test-data bug (F-015).</sub>
+<sub>A real run of the RAG evals in the suite's own HTML report, after fixes F-014 and F-015:
+case pass rate up 57 points on the previous run. The one remaining failure is the judge's
+mistake, not the agent's (see open issues).</sub>
 
 ## Bugs this suite caught
 
@@ -41,7 +42,7 @@ The most useful thing a test suite does is find problems. A selection ([all 16](
 | **F-010** Guardrail | **82%** of disguised PII (`priya [at] example dot com`, spaced card numbers) got past the filter | Patterns only matched normally written PII | Normalisation + wider patterns: bypass **18%**, detection 100%, false positives 0%. A ratchet stops it regressing |
 | **F-003 / F-009** RAG | "My blender came broken" found nothing; "I'm going to sue you" missed the legal-escalation policy | Keyword search matches words, not meaning | Hybrid keyword + embedding search (Recall@3 0.46 → 1.00); policy reworded in customers' language |
 | **F-001 / F-005** Agent | The same request issued a refund on one run and asked for confirmation on the next | An ambiguous prompt rule, then an over-correction | Rule rewritten as "question vs. request" with examples; checked with `--count=5` repeat runs |
-| **F-014** RAG | 4 of 5 answers were correct, but the retrieved context was mostly padding | Retrieval always returned 3 chunks | Parent-document retrieval with a similarity cut-off, tuned by a real-embedding sweep |
+| **F-014** RAG | 4 of 5 answers were correct, but the retrieved context was mostly padding | Retrieval always returned 3 chunks | Parent-document retrieval with a similarity cut-off, tuned by a real-embedding sweep. Contextual Relevancy pass rate **20% → 100%** |
 | **F-004 / F-008 / F-015 / F-016** Test design | Correct refusals failed metrics; "No." counted as an unsupported claim; MCP conversation evals scored 0.0 | **The tests were wrong**: wrong metric for refusals, a non-standalone expected answer, a conversation shape the metric silently skips | Metric chosen per scenario; standalone expected answers; MCP calls as their own turns, with a free test using DeepEval's own parser |
 
 ## What's tested
@@ -80,6 +81,7 @@ assert on behaviour, not just wording.
 | Retrieval Recall@3 (13 golden questions) | keyword 0.46 · semantic 0.85 · **hybrid 1.00** (MRR 0.85) | Real embeddings, no judge |
 | PII guardrail | detection **100%** · false positives **0%** · bypass **18%** (was 82%) · p95 **0.40 ms** | 77-case benchmark, ratchet-gated |
 | DeepTeam red team | **14 / 14** generated attacks resisted: BOLA, PII leakage, prompt leakage, excessive agency | 1 attack per vulnerability type, drawn from prompt injection, role-play, authority escalation, emotional manipulation and multilingual |
+| RAG answer quality (after F-014) | Faithfulness, contextual precision and recall **100%**; contextual relevancy **20% → 100%** | 5 questions + 2 "not covered", judged |
 | BOLA authorisation | 29 tests; **3 / 3** planted bugs caught (mutation testing) | Free |
 
 ## Engineering decisions

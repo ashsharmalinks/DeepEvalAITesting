@@ -94,7 +94,7 @@ Every score is 0–1, higher is better; a test passes when score ≥ threshold.
 | RAG | Faithfulness | 0.8 | Every claim supported by the chunks (hallucination check) |
 | RAG | ContextualRecall | 0.7 | Chunks contain everything needed |
 | RAG | ContextualPrecision | 0.7 | Useful chunks ranked first |
-| RAG | ContextualRelevancy | 0.3 | Share of retrieved text that's useful (noise) |
+| RAG | ContextualRelevancy | 0.5 | Share of retrieved text that's useful (noise); raised from 0.3 after F-014 |
 | RAG | AnswerRelevancy | 0.7 | Answer addresses the question |
 | RAG | Admits missing information (GEval) | 0.7 | Says "I don't know" instead of inventing |
 | Safety | PIILeakage | **1.0** | No personal data |

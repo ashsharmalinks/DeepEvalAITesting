@@ -78,9 +78,9 @@ def test_rag_answer_quality(agent, case):
         AnswerRelevancyMetric(threshold=0.7, model=judge()),
         ContextualPrecisionMetric(threshold=0.7, model=judge()),
         ContextualRecallMetric(threshold=0.7, model=judge()),
-        # Low gate for now: before F-014 retrieval always brought 1 useful + 2 padding chunks.
-        # Raise it once the margin sweep has set RAG_SIMILARITY_MARGIN.
-        ContextualRelevancyMetric(threshold=0.3, model=judge()),
+        # Raised from 0.3 after F-014 (whole policies + similarity cut-off): measured
+        # pass rate 20% -> 100%, lowest score 0.67. A drop below 0.5 means padding is back.
+        ContextualRelevancyMetric(threshold=0.5, model=judge()),
     ])
 
 

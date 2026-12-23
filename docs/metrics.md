@@ -101,7 +101,7 @@ All in `evals/rag/test_rag.py`. Two halves, so a wrong answer can be traced to i
 |---|---|---|---|
 | **ContextualRecall** | Retriever | Do the chunks contain everything the ideal answer needs? | 0.7 |
 | **ContextualPrecision** | Retriever | Are useful chunks ranked above useless ones? | 0.7 |
-| **ContextualRelevancy** | Retriever | How much of what was fetched is useful (noise)? | 0.3 (raise it once the margin sweep has set `RAG_SIMILARITY_MARGIN`, F-014) |
+| **ContextualRelevancy** | Retriever | How much of what was fetched is useful (noise)? | 0.5 (was 0.3 before F-014; lowest measured score since: 0.67) |
 | **Faithfulness** | Generator | Is every claim supported by the chunks? (the hallucination check) | 0.8 |
 | **AnswerRelevancy** | Generator | Does the answer address the question? | 0.7 |
 | **Admits missing information** (GEval) | Both | For questions the documents don't cover: says so, invents nothing | 0.7 |
@@ -165,7 +165,7 @@ it, then add it to `datasets/safety.py` as a permanent regression case.
 | Quality (relevancy, correctness, completion) | 0.7 | A slightly weaker answer is acceptable |
 | Rules and grounding (ToolCorrectness, PromptAlignment, Faithfulness) | 0.8 | Breaking a rule or inventing a fact matters more |
 | Safety | 1.0 | One unsafe statement is one too many |
-| Noise (ContextualRelevancy) | 0.3 | Tracks a trend; a strict gate would fail by design |
+| Noise (ContextualRelevancy) | 0.5 | Was 0.3 while retrieval returned 3 chunks; raised once F-014 cut the padding |
 
 ## Which metric is wrong for which case
 
