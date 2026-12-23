@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --text: #17191c; --muted: #5f6670; --line: #e3e6ea;
+  --accent: #5b3fd6; --accent-soft: #eeeaff; --pass: #13804a; --pass-soft: #e3f5ea;
+  --fail: #c62e2e; --fail-soft: #fdeaea; --skip: #8a6d00; --skip-soft: #fbf3d6;
+  --err: #a14e00; --code: #f3f4f6; --shadow: 0 1px 2px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111317; --panel: #1a1d23; --text: #e8eaed; --muted: #9aa1ab; --line: #2b2f37;
+    --accent: #a593ff; --accent-soft: #2a2547; --pass: #4cc38a; --pass-soft: #163327;
+    --fail: #ff6b6b; --fail-soft: #3a1d1f; --skip: #e2bd47; --skip-soft: #3a321a;
+    --err: #ffa45c; --code: #22262d; --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 18px 28px 0; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.sub { color: var(--muted); font-size: 13px; }
+.sub span { margin-right: 16px; white-space: nowrap; }
+nav { display: flex; gap: 4px; margin-top: 14px; }
+nav button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px;
+  font: inherit; color: var(--muted); cursor: pointer; }
+nav button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+main { padding: 24px 28px 60px; max-width: 1400px; }
+section { display: none; } section.active { display: block; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow); }
+.card .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.card .v { font-size: 26px; font-weight: 650; margin-top: 2px; }
+.card .d { color: var(--muted); font-size: 12px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden; }
+.panel h2 { font-size: 15px; margin: 0; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.panel .note { color: var(--muted); font-size: 12px; padding: 10px 16px 0; margin: 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--panel); position: sticky; top: 0; cursor: pointer; user-select: none; }
+th.nosort { cursor: default; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pill.passed { background: var(--pass-soft); color: var(--pass); }
+.pill.failed { background: var(--fail-soft); color: var(--fail); }
+.pill.skipped { background: var(--skip-soft); color: var(--skip); }
+.pill.error { background: var(--fail-soft); color: var(--err); }
+.pill.tag { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.bar { position: relative; height: 8px; background: var(--fail-soft); border-radius: 4px; min-width: 90px; overflow: hidden; }
+.bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pass); border-radius: 4px; }
+.barcell { display: flex; align-items: center; gap: 8px; }
+.barcell b { font-weight: 600; min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+.hist { display: flex; align-items: flex-end; gap: 2px; height: 26px; }
+.hist i { width: 7px; background: var(--accent); opacity: .75; border-radius: 1px 1px 0 0; }
+.score { font-variant-numeric: tabular-nums; font-weight: 600; }
+.score.passed { color: var(--pass); } .score.failed { color: var(--fail); } .score.error { color: var(--err); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.toolbar input, .toolbar select { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
+.toolbar input { min-width: 240px; flex: 1; }
+.toolbar .count { color: var(--muted); font-size: 12px; margin-left: auto; }
+button.btn { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); cursor: pointer; }
+button.btn:hover { border-color: var(--accent); }
+.case { border-bottom: 1px solid var(--line); }
+.case:last-child { border-bottom: 0; }
+.case > .head { display: grid; grid-template-columns: 22px 92px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; cursor: pointer; }
+.case > .head:hover { background: var(--bg); }
+.case .chev { color: var(--muted); transition: transform .15s; }
+.case.open .chev { transform: rotate(90deg); }
+.case .title { min-width: 0; }
+.case .title .n { font-weight: 600; overflow-wrap: anywhere; }
+.case .title .f { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.case .chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 520px; }
+.chip { font-size: 11px; padding: 1px 7px; border-radius: 5px; border: 1px solid var(--line); white-space: nowrap; }
+.chip.passed { border-color: var(--pass); color: var(--pass); } .chip.failed { border-color: var(--fail); color: var(--fail); }
+.chip.error { border-color: var(--err); color: var(--err); }
+.case > .body { display: none; padding: 4px 16px 18px 48px; }
+.case.open > .body { display: block; }
+.fields { display: grid; grid-template-columns: 160px 1fr; gap: 8px 14px; margin: 8px 0 14px; }
+.fields .l { color: var(--muted); font-size: 12px; font-weight: 600; padding-top: 3px; }
+pre, .txt { margin: 0; background: var(--code); border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; max-height: 340px; overflow: auto; }
+.txt { font-family: inherit; font-size: 13.5px; }
+.metric { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
+.metric .mh { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.metric .mh .mn { font-weight: 600; }
+.metric .mh .meta { color: var(--muted); font-size: 12px; }
+.metric .reason { margin-top: 6px; }
+details summary { cursor: pointer; color: var(--accent); font-size: 12px; margin-top: 6px; }
+.turns { display: flex; flex-direction: column; gap: 8px; }
+.turn { max-width: 80%; padding: 8px 12px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.turn.user { align-self: flex-end; background: var(--accent-soft); }
+.turn.assistant { align-self: flex-start; background: var(--code); }
+.turn .who { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+.tools { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.tool { font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.empty { color: var(--muted); padding: 24px 16px; text-align: center; }
+.spark { vertical-align: middle; }
+.delta.up { color: var(--pass); } .delta.down { color: var(--fail); } .delta { font-size: 12px; font-weight: 600; }
+footer { color: var(--muted); font-size: 12px; margin-top: 24px; }
+@media print { nav, .toolbar { display: none; } section { display: block !important; } .case > .body { display: block; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <div class="sub" id="subtitle"></div>
+  <nav>
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="cases">Test cases</button>
+    <button data-tab="metrics">Metrics</button>
+    <button data-tab="history">History</button>
+  </nav>
+</header>
+<main>
+  <section id="overview" class="active">
+    <div class="cards" id="cards"></div>
+    <div class="panel"><h2>Metrics: weakest first</h2><div id="overviewMetrics"></div></div>
+    <div class="panel"><h2>Failed tests</h2><div id="overviewFailed"></div></div>
+  </section>
+  <section id="cases">
+    <div class="panel">
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="Search input, output, reason, test name...">
+        <select id="fStatus"><option value="">All results</option><option value="failed">Failed</option><option value="passed">Passed</option><option value="skipped">Skipped</option></select>
+        <select id="fCap"><option value="">All areas</option></select>
+        <select id="fMetric"><option value="">All metrics</option></select>
+        <button class="btn" id="expandAll">Expand all</button>
+        <button class="btn" id="csv">Download CSV</button>
+        <span class="count" id="count"></span>
+      </div>
+      <div id="caseList"></div>
+    </div>
+  </section>
+  <section id="metrics">
+    <div class="panel"><h2>All metrics</h2>
+      <p class="note">Score 0–1, higher is better; a case passes a metric when score ≥ threshold. Click a column to sort. Click a metric to see its failed cases.</p>
+      <div id="metricTable"></div></div>
+  </section>
+  <section id="history">
+    <div class="panel"><h2>Runs</h2><p class="note">Every <code>deepeval test run</code> is archived in <code>reports/deepeval/</code>. Newest first.</p><div id="runTable"></div></div>
+    <div class="panel"><h2>Metric trends (average score per run)</h2><div id="trendTable"></div></div>
+  </section>
+  <footer id="footer"></footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+};
+const pct = (n, d) => d ? Math.round(1000 * n / d) / 10 : null;
+const fmt = (x, p = 2) => x == null || isNaN(x) ? "–" : Number(x).toFixed(p);
+const money = x => x ? "$" + Number(x).toFixed(4) : "–";
+const dur = s => s == null ? "–" : s < 60 ? s.toFixed(1) + " s" : Math.floor(s / 60) + " min " + Math.round(s % 60) + " s";
+const show = v => v == null ? "" : typeof v === "string" ? v : JSON.stringify(v, null, 2);
+const metricStatus = m => m.error ? "error" : m.success ? "passed" : "failed";
+
+/* ---------- derived data ---------- */
+const cases = D.cases;
+const tests = D.tests;
+const caseOfTest = new Map(tests.filter(t => t.case != null).map(t => [t.case, t]));
+// one row per pytest test; DeepEval cases that matched no test still get a row
+const rows = tests.map(t => ({ test: t, c: t.case != null ? cases[t.case] : null }));
+cases.forEach((c, i) => { if (!caseOfTest.has(i)) rows.push({ test: null, c }); });
+rows.forEach(r => {
+  r.status = r.test ? r.test.outcome : (r.c.success ? "passed" : "failed");
+  r.name = r.test ? r.test.name : r.c.name;
+  r.file = r.test ? r.test.file : "";
+  r.cap = r.test ? r.test.capability : "";
+  r.metrics = r.c ? r.c.metrics : [];
+  r.hay = [r.name, r.file, r.test && r.test.message, r.c && JSON.stringify(r.c)].join(" ").toLowerCase();
+});
+
+const metricMap = new Map();
+cases.forEach((c, i) => c.metrics.forEach(m => {
+  if (!metricMap.has(m.name)) metricMap.set(m.name, { name: m.name, scores: [], pass: 0, fail: 0, err: 0, thresholds: new Set(), cost: 0, model: m.evaluationModel, cases: [] });
+  const s = metricMap.get(m.name);
+  if (m.error) s.err++; else { s.scores.push(m.score); m.success ? s.pass++ : s.fail++; }
+  s.thresholds.add(m.threshold); s.cost += m.evaluationCost || 0; s.cases.push(i);
+}));
+const metricStats = [...metricMap.values()].map(s => {
+  const n = s.scores.length, sum = s.scores.reduce((a, b) => a + b, 0);
+  return { ...s, n: s.pass + s.fail + s.err, avg: n ? sum / n : null, min: n ? Math.min(...s.scores) : null,
+    max: n ? Math.max(...s.scores) : null, rate: pct(s.pass, s.pass + s.fail + s.err),
+    threshold: [...s.thresholds].map(t => fmt(t)).join(" / ") };
+});
+
+/* ---------- header ---------- */
+const M = D.meta;
+$("#title").textContent = M.title;
+const sub = $("#subtitle");
+[["Run", M.generated_at], ["Command", M.command], ["Agent", M.agent_model], ["Judge", M.judge_model],
+ ["DeepEval", M.deepeval_version], ["Duration", dur(M.duration_s)]].forEach(([k, v]) => v && sub.append(el("span", {}, el("b", { text: k + ": " }), v)));
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => openTab(b.dataset.tab)));
+function openTab(name) {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("active", x.dataset.tab === name));
+  document.querySelectorAll("section").forEach(x => x.classList.toggle("active", x.id === name));
+}
+
+/* ---------- overview ---------- */
+const nTests = tests.length, nPass = tests.filter(t => t.outcome === "passed").length,
+  nFail = tests.filter(t => t.outcome === "failed").length, nSkip = tests.filter(t => t.outcome === "skipped").length;
+const casePass = cases.filter(c => c.success).length;
+const metricResults = metricStats.reduce((a, s) => a + s.n, 0), metricPass = metricStats.reduce((a, s) => a + s.pass, 0);
+const cost = cases.reduce((a, c) => a + (c.evaluationCost || 0), 0);
+const prev = D.history.find(h => !h.current && h.testFile === M.test_file);
+const card = (k, v, d, cls) => el("div", { class: "card" }, el("div", { class: "k", text: k }), el("div", { class: "v " + (cls || ""), text: v }), d ? el("div", { class: "d" }, d) : null);
+const caseRate = pct(casePass, cases.length);
+let delta = null;
+if (prev && prev.passRate != null && caseRate != null) {
+  const dlt = Math.round((caseRate - prev.passRate) * 10) / 10;
+  delta = el("span", { class: "delta " + (dlt >= 0 ? "up" : "down"), text: (dlt >= 0 ? "▲ " : "▼ ") + Math.abs(dlt) + " pts vs previous run" });
+}
+$("#cards").append(
+  card("Tests", nTests, `${nPass} passed · ${nFail} failed · ${nSkip} skipped`),
+  card("Test pass rate", pct(nPass, nTests - nSkip) == null ? "–" : pct(nPass, nTests - nSkip) + "%", "skipped tests excluded"),
+  card("Evaluated test cases", cases.length, `${casePass} passed every metric`),
+  card("Case pass rate", caseRate == null ? "–" : caseRate + "%", delta || "no previous run of this file"),
+  card("Metric results", metricResults, `${metricStats.length} metrics · ${pct(metricPass, metricResults) ?? "–"}% passed`),
+  card("Judge cost", cost ? money(cost) : "–", "as reported by DeepEval"),
+);
+$("#overviewMetrics").append(metricTableEl([...metricStats].sort((a, b) => (a.rate ?? 0) - (b.rate ?? 0) || (a.avg ?? 0) - (b.avg ?? 0)), false));
+const failedRows = rows.filter(r => r.status === "failed");
+$("#overviewFailed").append(failedRows.length ? failedTableEl(failedRows) : el("div", { class: "empty", text: "No failed tests 🎉" }));
+
+function barCell(rate) {
+  return el("div", { class: "barcell" }, el("div", { class: "bar" }, Object.assign(el("i"), { style: `width:${rate ?? 0}%` })), el("b", { text: rate == null ? "–" : rate + "%" }));
+}
+function histEl(scores) {
+  const bins = new Array(10).fill(0); scores.forEach(s => bins[Math.min(9, Math.floor(s * 10))]++);
+  const max = Math.max(1, ...bins);
+  return el("div", { class: "hist", title: "Score distribution 0 → 1" }, bins.map(b => Object.assign(el("i"), { style: `height:${Math.max(2, 26 * b / max)}px` })));
+}
+function metricTableEl(list, sortable) {
+  if (!list.length) return el("div", { class: "empty", text: "No DeepEval metrics in this run." });
+  const cols = [["Metric", "name"], ["Cases", "n", 1], ["Pass rate", "rate"], ["Passed", "pass", 1], ["Failed", "fail", 1], ["Errors", "err", 1],
+    ["Avg", "avg", 1], ["Min", "min", 1], ["Max", "max", 1], ["Threshold", "threshold", 1], ["Distribution", null], ["Judge cost", "cost", 1]];
+  const tbody = el("tbody");
+  const head = el("tr", {}, cols.map(([label, key, num]) => el("th", { class: (num ? "num " : "") + (sortable && key ? "" : "nosort"), text: label,
+    onclick: () => { if (!sortable || !key) return; const dir = head.dataset.key === key && head.dataset.dir === "asc" ? "desc" : "asc";
+      head.dataset.key = key; head.dataset.dir = dir; list.sort((a, b) => (a[key] > b[key] ? 1 : a[key] < b[key] ? -1 : 0) * (dir === "asc" ? 1 : -1)); fill(); } })));
+  function fill() {
+    tbody.replaceChildren(...list.map(s => el("tr", {},
+      el("td", {}, el("a", { href: "#", text: s.name, onclick: e => { e.preventDefault(); $("#fMetric").value = s.name; $("#fStatus").value = "failed"; renderCases(); openTab("cases"); } })),
+      el("td", { class: "num", text: s.n }), el("td", {}, barCell(s.rate)), el("td", { class: "num", text: s.pass }),
+      el("td", { class: "num", text: s.fail }), el("td", { class: "num", text: s.err }),
+      el("td", { class: "num", text: fmt(s.avg) }), el("td", { class: "num", text: fmt(s.min) }), el("td", { class: "num", text: fmt(s.max) }),
+      el("td", { class: "num", text: s.threshold }), el("td", {}, histEl(s.scores)), el("td", { class: "num", text: money(s.cost) }))));
+  }
+  fill();
+  return el("table", {}, el("thead", {}, head), tbody);
+}
+function failedTableEl(list) {
+  return el("table", {}, el("thead", {}, el("tr", {}, ["Test", "Area", "Why"].map(h => el("th", { class: "nosort", text: h })))),
+    el("tbody", {}, list.map(r => el("tr", {},
+      el("td", {}, el("a", { href: "#", text: r.name, onclick: e => { e.preventDefault(); $("#q").value = r.name; $("#fStatus").value = ""; $("#fMetric").value = ""; renderCases(true); openTab("cases"); } }),
+        el("div", { class: "sub", text: r.file })),
+      el("td", {}, r.cap ? el("span", { class: "pill tag", text: r.cap }) : ""),
+      el("td", {}, failReason(r))))));
+}
+function failReason(r) {
+  const bad = r.metrics.filter(m => !m.success);
+  if (bad.length) return bad.map(m => `${m.name}: ${m.error ? "error" : fmt(m.score) + " < " + fmt(m.threshold)}`).join(" · ");
+  return (r.test && r.test.message || "").split("\n")[0].slice(0, 220);
+}
+$("#metricTable").append(metricTableEl([...metricStats].sort((a, b) => a.name.localeCompare(b.name)), true));
+
+/* ---------- test cases ---------- */
+[...new Set(rows.map(r => r.cap).filter(Boolean))].sort().forEach(c => $("#fCap").append(el("option", { value: c, text: c })));
+metricStats.map(s => s.name).sort().forEach(n => $("#fMetric").append(el("option", { value: n, text: n })));
+["q", "fStatus", "fCap", "fMetric"].forEach(id => $("#" + id).addEventListener("input", () => renderCases()));
+let allOpen = false;
+$("#expandAll").addEventListener("click", () => { allOpen = !allOpen; document.querySelectorAll("#caseList .case").forEach(c => setOpen(c, allOpen)); $("#expandAll").textContent = allOpen ? "Collapse all" : "Expand all"; });
+$("#csv").addEventListener("click", downloadCsv);
+
+function filtered() {
+  const q = $("#q").value.trim().toLowerCase(), st = $("#fStatus").value, cap = $("#fCap").value, met = $("#fMetric").value;
+  return rows.filter(r => (!q || r.hay.includes(q)) && (!cap || r.cap === cap)
+    && (!met || r.metrics.some(m => m.name === met && (!st || st === "skipped" || metricStatus(m) === st || (st === "failed" && m.error))))
+    && (!st || (met ? true : r.status === st)));
+}
+function renderCases(openFirst) {
+  const list = filtered();
+  const order = { failed: 0, error: 0, passed: 1, skipped: 2 };
+  list.sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3) || a.name.localeCompare(b.name));
+  $("#count").textContent = `${list.length} of ${rows.length}`;
+  const box = $("#caseList");
+  box.replaceChildren(...(list.length ? list.map(caseEl) : [el("div", { class: "empty", text: "Nothing matches these filters." })]));
+  if (openFirst && list.length) setOpen(box.firstChild, true);
+}
+function setOpen(node, open) {
+  node.classList.toggle("open", open);
+  if (open && !node.dataset.built) { node.dataset.built = 1; node.querySelector(".body").append(...detailEls(node._row)); }
+}
+function caseEl(r) {
+  const node = el("div", { class: "case" },
+    el("div", { class: "head", onclick: () => setOpen(node, !node.classList.contains("open")) },
+      el("span", { class: "chev", text: "▶" }),
+      el("span", {}, el("span", { class: "pill " + r.status, text: r.status })),
+      el("div", { class: "title" }, el("div", { class: "n", text: r.name }), el("div", { class: "f" }, r.file, r.cap ? " · " + r.cap : "", r.test && r.test.duration != null ? " · " + dur(r.test.duration) : "")),
+      el("div", { class: "chips" }, r.metrics.map(m => el("span", { class: "chip " + metricStatus(m), title: m.reason || "", text: `${m.name} ${m.error ? "error" : fmt(m.score)}` })))),
+    el("div", { class: "body" }));
+  node._row = r;
+  return node;
+}
+function field(label, value, mode) {
+  if (value == null || value === "" || (Array.isArray(value) && !value.length)) return null;
+  let v;
+  if (mode === "list") v = el("div", { class: "turns" }, value.map(x => el("div", { class: "txt", text: show(x) })));
+  else v = el(mode === "code" ? "pre" : "div", { class: mode === "code" ? "" : "txt", text: show(value) });
+  return [el("div", { class: "l", text: label }), v];
+}
+function toolsEl(list) {
+  return el("div", { class: "tools" }, list.map(t => el("div", { class: "tool", text:
+    `${t.name}(${t.inputParameters ? JSON.stringify(t.inputParameters) : t.args ? JSON.stringify(t.args) : ""})` + (t.output != null ? `\n→ ${show(t.output)}` : t.result != null ? `\n→ ${show(t.result)}` : "") })));
+}
+function detailEls(r) {
+  const out = [], c = r.c;
+  if (r.test && r.test.message && r.status !== "passed") out.push(el("div", { class: "fields" }, field(r.status === "skipped" ? "Skipped because" : "Failure", r.test.message, "code")));
+  if (!c) { if (!out.length) out.push(el("div", { class: "sub", text: "Hard check (plain assertions, no DeepEval metric). Passed." })); return out; }
+  const f = el("div", { class: "fields" });
+  [field("Input", c.input), field("Actual output", c.actualOutput), field("Expected output", c.expectedOutput),
+   field("Scenario", c.scenario), field("Expected outcome", c.expectedOutcome), field("Chatbot role", c.chatbotRole),
+   field("Retrieval context", c.retrievalContext, "list"), field("Context", c.context, "list")].forEach(x => x && f.append(...x));
+  if (c.toolsCalled && c.toolsCalled.length) f.append(el("div", { class: "l", text: "Tools called" }), toolsEl(c.toolsCalled));
+  if (c.expectedTools && c.expectedTools.length) f.append(el("div", { class: "l", text: "Expected tools" }), toolsEl(c.expectedTools));
+  if (c.mcpToolsCalled && c.mcpToolsCalled.length) f.append(el("div", { class: "l", text: "MCP tools called" }), toolsEl(c.mcpToolsCalled));
+  const x0 = field("Metadata", c.metadata || c.additionalMetadata, "code"); if (x0) f.append(...x0);
+  for (const [k, v] of Object.entries(c.extra || {})) { const x = field(k, v, "code"); if (x) f.append(...x); }
+  if (c.turns && c.turns.length) f.append(el("div", { class: "l", text: "Conversation" }), el("div", { class: "turns" }, c.turns.map(t =>
+    el("div", { class: "turn " + t.role }, el("div", { class: "who", text: t.role }), t.content,
+      (t.toolsCalled || t.mcpToolsCalled) ? toolsEl([...(t.toolsCalled || []), ...(t.mcpToolsCalled || [])]) : null))));
+  out.push(f);
+  out.push(el("div", { class: "l", text: "Metrics" }));
+  c.metrics.forEach(m => out.push(el("div", { class: "metric" },
+    el("div", { class: "mh" }, el("span", { class: "mn", text: m.name }),
+      el("span", { class: "score " + metricStatus(m), text: m.error ? "error" : fmt(m.score, 3) }),
+      el("span", { class: "meta", text: `threshold ${fmt(m.threshold)}${m.strictMode ? " · strict" : ""} · ${m.evaluationModel || ""}${m.evaluationCost ? " · " + money(m.evaluationCost) : ""}` }),
+      el("span", { class: "pill " + metricStatus(m), text: metricStatus(m) })),
+    m.error ? el("pre", { class: "reason", text: m.error }) : m.reason ? el("div", { class: "txt reason", text: m.reason }) : null,
+    m.verboseLogs ? el("details", {}, el("summary", { text: "Judge's working (verbose logs)" }), el("pre", { text: m.verboseLogs })) : null)));
+  return out;
+}
+function downloadCsv() {
+  const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [["test", "file", "area", "status", "metric", "score", "threshold", "metric_status", "reason", "input", "actual_output"].join(",")];
+  filtered().forEach(r => {
+    const base = [r.name, r.file, r.cap, r.status];
+    const io = [r.c && r.c.input, r.c && r.c.actualOutput];
+    if (!r.metrics.length) lines.push([...base, "", "", "", "", r.test && r.test.message, ...io].map(esc).join(","));
+    r.metrics.forEach(m => lines.push([...base, m.name, m.score, m.threshold, metricStatus(m), m.reason || m.error, ...io].map(esc).join(",")));
+  });
+  const a = el("a", { href: URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" })), download: "eval-results.csv" });
+  document.body.append(a); a.click(); a.remove();
+}
+renderCases();
+
+/* ---------- history ---------- */
+function spark(values) {
+  const pts = values.map((v, i) => [i, v]).filter(p => p[1] != null);
+  if (pts.length < 2) return el("span", { class: "sub", text: pts.length ? "1 run" : "–" });
+  const w = 120, h = 26, x = i => 4 + i * (w - 8) / (values.length - 1), y = v => h - 3 - v * (h - 6);
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", w); svg.setAttribute("height", h); svg.setAttribute("class", "spark");
+  const path = document.createElementNS(ns, "polyline");
+  path.setAttribute("points", pts.map(([i, v]) => `${x(i)},${y(v)}`).join(" "));
+  path.setAttribute("fill", "none"); path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-width", "1.6");
+  svg.style.color = "var(--accent)"; svg.append(path);
+  const last = pts[pts.length - 1], dot = document.createElementNS(ns, "circle");
+  dot.setAttribute("cx", x(last[0])); dot.setAttribute("cy", y(last[1])); dot.setAttribute("r", "2.5"); dot.setAttribute("fill", "currentColor");
+  svg.append(dot);
+  return svg;
+}
+const H = D.history;
+if (!H.length) { $("#runTable").append(el("div", { class: "empty", text: "No archived runs yet." })); }
+else {
+  $("#runTable").append(el("table", {}, el("thead", {}, el("tr", {}, ["When", "Test file / folder", "Cases", "Passed", "Failed", "Pass rate", "Duration", "Judge cost"].map((h, i) => el("th", { class: "nosort" + (i > 1 ? " num" : ""), text: h })))),
+    el("tbody", {}, H.map(h => el("tr", {}, el("td", {}, h.when, h.current ? el("span", { class: "pill tag", text: "this run", style: "margin-left:6px" }) : ""),
+      el("td", { text: h.testFile || "" }), el("td", { class: "num", text: h.cases }), el("td", { class: "num", text: h.passed }),
+      el("td", { class: "num", text: h.failed }), el("td", { class: "num", text: h.passRate == null ? "–" : h.passRate + "%" }),
+      el("td", { class: "num", text: dur(h.duration) }), el("td", { class: "num", text: money(h.cost) }))))));
+  const chrono = [...H].reverse();
+  const names = [...new Set(chrono.flatMap(h => Object.keys(h.metrics)))].sort();
+  $("#trendTable").append(el("table", {}, el("thead", {}, el("tr", {}, ["Metric", "Trend (oldest → newest)", "First", "Latest", "Change", "Runs"].map((h, i) => el("th", { class: "nosort" + (i > 1 ? " num" : ""), text: h })))),
+    el("tbody", {}, names.map(n => {
+      const vals = chrono.map(h => h.metrics[n] ?? null), seen = vals.filter(v => v != null);
+      const first = seen[0], last = seen[seen.length - 1], ch = seen.length > 1 ? last - first : null;
+      return el("tr", {}, el("td", { text: n }), el("td", {}, spark(vals)), el("td", { class: "num", text: fmt(first) }), el("td", { class: "num", text: fmt(last) }),
+        el("td", { class: "num" }, ch == null ? "–" : el("span", { class: "delta " + (ch >= 0 ? "up" : "down"), text: (ch >= 0 ? "+" : "") + fmt(ch) })),
+        el("td", { class: "num", text: seen.length }));
+    }))));
+}
+$("#footer").textContent = `Generated locally from DeepEval's saved results (${M.run_file || "no DeepEval run"}) and pytest's outcomes. Nothing in this report was uploaded anywhere.`;
+</script>
+</body>
+</html>

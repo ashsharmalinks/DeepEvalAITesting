@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shopsmart-agent"
+version = "0.1.0"
+description = "Tool-calling LLM support agent with a layered DeepEval evaluation suite"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=2.0",
+    "python-dotenv>=1.0",
+    "deepeval>=4.3",          # evaluation + @observe tracing used by the agent
+    "mcp>=2.4,<3",            # MCP server + client (2.x API: MCPServer, mcp.Client)
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-repeat>=0.9",     # --count=N to measure flakiness
+    "ruff>=0.6",
+]
+redteam = [                   # automated red teaming: pip install -e ".[dev,redteam]"
+    # DeepTeam supports Python < 3.14 only. On 3.14 these are skipped (the install still
+    # succeeds) and tests/redteam is skipped with the reason: use a 3.13 venv or CI instead.
+    'deepteam>=1.0; python_version < "3.14"',
+    'sentry-sdk>=2,<3; python_version < "3.14"',  # deepteam imports it undeclared; 3.x breaks it
+]
+
+[project.scripts]
+shopsmart-chat = "shopsmart_agent.cli:main"
+shopsmart-init-db = "shopsmart_agent.db:main"
+shopsmart-mcp = "shopsmart_agent.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "unit: fast, isolated tests (tests/unit)",
+    "integration: real SQLite database (tests/integration)",
+    "benchmark: measured rates and latency, free (tests/benchmarks)",
+    "llm: calls the OpenAI API, needs OPENAI_API_KEY, costs money (tests/evals)",
+    "agent: single-turn agent behaviour",
+    "chatbot: multi-turn conversations",
+    "rag: retrieval and grounded answers",
+    "safety: guardrails, attacks and safety metrics",
+    "mcp: the MCP server and the MCP-connected agent",
+    "multiturn: conversation evals (ConversationalTestCase); run apart from single-turn evals",
+    "redteam: DeepTeam automated red teaming (tests/redteam), needs the redteam extra",
+]
+filterwarnings = [
+    "ignore:.*asyncio.iscoroutinefunction.*:DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

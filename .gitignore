@@ -1,0 +1,29 @@
+# Secrets - never commit
+.env
+.env.local
+.env.*.local
+
+# Virtual environment
+.venv/
+.venv*/
+
+# Python / packaging
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# Tool caches and test output
+reports/
+.deepteam/
+.pytest_cache/
+.ruff_cache/
+.deepeval/
+eval_results/
+
+# IDE
+.idea/
+
+# Generated database (rebuild with: shopsmart-init-db)
+*.db
