@@ -220,9 +220,8 @@ class ParentDocumentRetriever:
     """Small-to-big retrieval: rank the small chunks (precise matching), then return
     each matching document WHOLE, once, best first (F-014).
 
-    Why: a chunk such as "Protection plans also cover accidental damage..." is only
-    useful with the sentence before it ("buy a 2-year plan within 30 days"). Policies
-    are short, so returning the whole policy gives the agent complete facts.
+    Why: chunks are fragments (and overlapping chunks repeat sentences). Policies are
+    short, so returning each matching policy whole gives the agent complete facts once.
 
     Cut-off: the best-ranked document is always kept. Another document is kept only if
     its similarity to the question is within `margin` of the best similarity, so a

@@ -27,8 +27,8 @@ All commands run in the PyCharm terminal with `(.venv)` showing.
 
 | Step | Command | Tests | Run time | Cost |
 |---|---|---:|---|---|
-| Free: everything | `pytest -m "not llm"` | 312 | ~15–20 s (measured) | Free |
-| Free: one layer | `pytest -m unit` / `-m integration` / `-m benchmark` | 298 / 10 / 4 | ~4 s / ~11 s / < 1 s | Free |
+| Free: everything | `pytest -m "not llm"` | 316 | ~15–20 s (measured) | Free |
+| Free: one layer | `pytest -m unit` / `-m integration` / `-m benchmark` | 302 / 10 / 4 | ~4 s / ~11 s / < 1 s | Free |
 | Retrieval quality | `pytest tests/evals/rag/test_retrieval_quality.py -s` | 16 | ~5 s (measured) | < 1p |
 | Agent evals | `deepeval test run tests/evals/agent` | 36 | ~3–4 min | ~20–30p |
 | Chatbot evals | `deepeval test run tests/evals/chatbot` | 10 | ~1–2 min | ~10–20p |

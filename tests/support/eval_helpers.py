@@ -4,7 +4,7 @@ import json
 import os
 
 import pytest
-from deepeval.test_case import LLMTestCase, MCPServer, MCPToolCall, ToolCall
+from deepeval.test_case import LLMTestCase, MCPServer, MCPToolCall, ToolCall, Turn
 
 from shopsmart_agent.agent import AgentResult
 from shopsmart_agent.config import get_settings
@@ -79,3 +79,19 @@ def to_mcp_test_case(result) -> LLMTestCase:
                        mcp_tools_called=to_mcp_tool_calls(result),
                        tools_called=to_tool_calls(result) or None,
                        metadata=mcp_metadata(result))
+
+
+def to_mcp_turns(user_messages: list[str], results) -> list[Turn]:
+    """A conversation in the shape DeepEval's multi-turn MCP metrics need (F-016):
+        user -> one assistant turn per MCP call -> the assistant's reply
+    The metrics only judge exchanges of MORE than 2 turns, so calls attached to the reply
+    itself (user -> reply) were skipped and every conversation scored 0.0."""
+    turns = []
+    for message, result in zip(user_messages, results, strict=True):
+        turns.append(Turn(role="user", content=message))
+        for mcp_call, tool in zip(to_mcp_tool_calls(result), to_tool_calls(result), strict=True):
+            turns.append(Turn(role="assistant", content=f"(calls the {mcp_call.name} tool)",
+                              mcp_tools_called=[mcp_call],
+                              tools_called=[tool]))                # tools_called: for the report
+        turns.append(Turn(role="assistant", content=result.output))
+    return turns

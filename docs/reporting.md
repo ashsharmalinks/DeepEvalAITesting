@@ -14,6 +14,8 @@ attach it to a CI run.
 
 ## What's in it
 
+![A failed RAG case opened in the report: input, outputs, retrieved text and the judge's reason](images/html-report-case.png)
+
 | Tab | Shows |
 |---|---|
 | **Overview** | Tests passed / failed / skipped, case pass rate (with change since the last run of the same file), metric results, judge cost; every metric ranked weakest first; every failed test with the reason in one line |

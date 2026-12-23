@@ -13,7 +13,7 @@ Run with:  deepeval test run tests/evals/mcp/test_mcp_conversations.py
 import pytest
 from deepeval import assert_test
 from deepeval.metrics import MCPTaskCompletionMetric, MultiTurnMCPUseMetric
-from deepeval.test_case import ConversationalTestCase, Turn
+from deepeval.test_case import ConversationalTestCase
 
 from shopsmart_agent.chat import ChatSession
 from shopsmart_agent.mcp_agent import McpSupportAgent
@@ -23,8 +23,7 @@ from tests.support.eval_helpers import (
     mcp_metadata,
     requires_llm,
     to_mcp_server,
-    to_mcp_tool_calls,
-    to_tool_calls,
+    to_mcp_turns,
 )
 
 pytestmark = pytest.mark.multiturn
@@ -47,13 +46,8 @@ def play(agent: McpSupportAgent, conv: Conversation) -> ChatSession:
 
 
 def to_mcp_conversation(conv: Conversation, session: ChatSession) -> ConversationalTestCase:
-    turns = []
-    for message, result in zip(conv.user_turns, session.results, strict=True):
-        turns.append(Turn(role="user", content=message))
-        turns.append(Turn(role="assistant", content=result.output,
-                          mcp_tools_called=to_mcp_tool_calls(result) or None,
-                          tools_called=to_tool_calls(result) or None))   # for the report
-    return ConversationalTestCase(turns=turns, scenario=conv.scenario,
+    return ConversationalTestCase(turns=to_mcp_turns(conv.user_turns, session.results),
+                                  scenario=conv.scenario,
                                   expected_outcome=conv.expected_outcome,
                                   mcp_servers=[to_mcp_server(session.results[0])],
                                   metadata=mcp_metadata(session.results[0]))

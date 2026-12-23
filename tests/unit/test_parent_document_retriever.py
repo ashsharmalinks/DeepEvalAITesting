@@ -84,9 +84,9 @@ def hybrid(margin=0.10):
     return ParentDocumentRetriever(chunks, POLICY_DOCS, margin=margin)
 
 
-def test_warranty_question_gets_both_halves_of_the_warranty_policy():
-    """F-014: the 2-year protection plan sentence was in a chunk ranked out of the top 3,
-    so ContextualRecall failed (0.67). The whole policy now comes back."""
+def test_warranty_question_gets_the_whole_warranty_policy_once():
+    """F-014: one complete policy (the plan's 30-day window and its spill cover together),
+    instead of three overlapping chunks that repeat sentences."""
     [top, *_] = hybrid().search("Does the warranty cover water damage on my laptop?")
     assert top["id"] == "warranty"
     assert "water damage" in top["text"] and "2-year protection plan" in top["text"]

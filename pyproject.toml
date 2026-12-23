@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,12 +8,18 @@ version = "0.1.0"
 description = "Tool-calling LLM support agent with a layered DeepEval evaluation suite"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "ashsharmalinks" }]
+keywords = ["llm-evaluation", "deepeval", "ai-agents", "rag", "mcp", "red-teaming", "pytest"]
 dependencies = [
     "openai>=2.0",
     "python-dotenv>=1.0",
     "deepeval>=4.3",          # evaluation + @observe tracing used by the agent
     "mcp>=2.4,<3",            # MCP server + client (2.x API: MCPServer, mcp.Client)
 ]
+
+[project.urls]
+Repository = "https://github.com/ashsharmalinks/DeepEvalAITesting"
 
 [project.optional-dependencies]
 dev = [

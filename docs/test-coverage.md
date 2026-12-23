@@ -8,10 +8,10 @@ Details: [metrics.md](metrics.md) (every metric in depth) · [getting-started.md
 
 | | Count | Cost | Run time |
 |---|---:|---|---|
-| Free tests (unit, integration, benchmark) | 312 | Free | ~15–20 s |
+| Free tests (unit, integration, benchmark) | 316 | Free | ~15–20 s |
 | LLM-evaluated tests (agent, chatbot, RAG, safety, MCP) | 150 | ~90p–£1.45 | ~14–18 min |
 | Automated red team (DeepTeam) | 5 gates, ~14 generated attacks | ~20–60p | ~8 min (measured) |
-| **Total** | **467** | | |
+| **Total** | **471** | | |
 
 Free run times are measured; paid ones are estimates from measured runs and vary by model speed.
 
@@ -148,8 +148,8 @@ copy .env.example .env          # then add OPENAI_API_KEY to .env
 ### Free tests: run these on every change
 
 ```powershell
-pytest -m "not llm"                              # all 312 free tests (expect 311 passed, 1 xfailed)
-pytest -m unit                                   # 298 unit tests
+pytest -m "not llm"                              # all 316 free tests (expect 315 passed, 1 xfailed)
+pytest -m unit                                   # 302 unit tests
 pytest -m integration                            # 10 tests: SQLite + MCP over stdio
 pytest -m "mcp and not llm"                      # 127 free MCP tests
 pytest tests/benchmarks -s                       # guardrail benchmark report

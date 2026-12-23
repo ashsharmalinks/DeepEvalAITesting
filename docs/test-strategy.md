@@ -6,7 +6,7 @@ and uses an **LLM judge** only for qualities that need judgement. Cheapest layer
 
 ```mermaid
 flowchart BT
-    U[Unit + integration<br/>308 tests · free · ~15–20 s] --> B[Benchmarks<br/>4 tests · free · rates + latency]
+    U[Unit + integration<br/>312 tests · free · ~15–20 s] --> B[Benchmarks<br/>4 tests · free · rates + latency]
     B --> R[Retrieval quality<br/>16 tests · embeddings only · ~5 s]
     R --> E[LLM-judged evals<br/>134 tests · ~14–18 min · paid] --> T[Red team<br/>DeepTeam · generated attacks · weekly]
 ```

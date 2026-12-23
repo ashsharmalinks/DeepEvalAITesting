@@ -91,9 +91,8 @@ flowchart LR
 Hybrid merges **ranks**, not scores, because keyword counts and cosine similarities aren't on the
 same scale. Measured: Recall@3 keyword 0.46, semantic 0.85, hybrid 1.00 (see [metrics.md](metrics.md)).
 
-**Small-to-big (F-014):** small chunks match precisely, but a chunk such as "Protection plans also
-cover accidental damage" is incomplete without the sentence before it. So the search ranks chunks
-and returns each matching policy **whole**. Policies that are much less similar to the question
+**Small-to-big (F-014):** small chunks match precisely, but returning them gives the agent fragments
+and overlapping repeats. So the search ranks chunks and returns each matching policy **whole**, once. Policies that are much less similar to the question
 than the best match are dropped, so a focused question gets one policy instead of one plus two
 irrelevant ones. The margin is chosen with the sweep in `test_retrieval_quality.py`.
 Documents are embedded once per process; unit tests always use the keyword retriever (no API).
